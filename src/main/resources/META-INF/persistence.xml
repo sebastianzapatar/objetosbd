@@ -6,7 +6,7 @@
 
     <persistence-unit name="examplePU">
         <class>com.auth.models.Book</class>
-
+        <class>com.auth.models.Author</class>
         <properties>
             <!-- Configuración JDBC -->
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>

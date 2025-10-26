@@ -2,26 +2,17 @@ package com.auth.repository;
 
 import com.auth.models.Book;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
 
 import java.util.List;
 import java.util.Optional;
 
 public class BookRepository {
-
     private final EntityManager em;
-
-    public BookRepository(EntityManager em) {
-        this.em = em;
-    }
+    public BookRepository(EntityManager em) { this.em = em; }
 
     public Book save(Book b) {
-        if (b.getId() == null) {
-            em.persist(b);
-            return b;
-        } else {
-            return em.merge(b);
-        }
+        if (b.getId() == null) { em.persist(b); return b; }
+        return em.merge(b);
     }
 
     public Optional<Book> findById(Long id) {
@@ -29,16 +20,44 @@ public class BookRepository {
     }
 
     public List<Book> findAll() {
-        return em.createQuery("SELECT b FROM Book b ORDER BY b.id", Book.class)
-                .getResultList();
+        return em.createQuery("""
+        SELECT b FROM Book b
+        JOIN FETCH b.author
+        ORDER BY b.id
+        """, Book.class).getResultList();
     }
 
     public List<Book> findByTitleContainingIgnoreCase(String q) {
-        TypedQuery<Book> query = em.createQuery(
-                "SELECT b FROM Book b WHERE LOWER(b.title) LIKE LOWER(CONCAT('%', :q, '%')) ORDER BY b.title",
-                Book.class);
-        query.setParameter("q", q == null ? "" : q);
-        return query.getResultList();
+        return em.createQuery("""
+        SELECT b FROM Book b
+        JOIN FETCH b.author
+        WHERE LOWER(b.title) LIKE LOWER(CONCAT('%', :q, '%'))
+        ORDER BY b.title
+        """, Book.class)
+                .setParameter("q", q == null ? "" : q)
+                .getResultList();
+    }
+
+    public List<Book> findByAuthorName(String authorName) {
+        return em.createQuery("""
+        SELECT b FROM Book b
+        JOIN FETCH b.author a
+        WHERE LOWER(a.name) LIKE LOWER(CONCAT('%', :name, '%'))
+        ORDER BY b.title
+        """, Book.class)
+                .setParameter("name", authorName == null ? "" : authorName)
+                .getResultList();
+    }
+
+    public List<Book> findByAuthorId(Long authorId) {
+        return em.createQuery("""
+        SELECT b FROM Book b
+        JOIN FETCH b.author a
+        WHERE a.id = :id
+        ORDER BY b.title
+        """, Book.class)
+                .setParameter("id", authorId)
+                .getResultList();
     }
 
     public boolean deleteById(Long id) {
