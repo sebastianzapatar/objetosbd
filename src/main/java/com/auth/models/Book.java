@@ -18,13 +18,13 @@ public class Book {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(length = 100,nullable = false)
+    @Column(length = 100)
     private String title;
 
-    @Column(length = 100,nullable = false)
+    @Column(length = 100)
     private String author;
-    @Column(nullable = false)
+    @Column(name = "pub_year")
     private Integer year;
-    @Column(nullable = false)
+    @Column(nullable = true)
     private BigDecimal price;
 }
